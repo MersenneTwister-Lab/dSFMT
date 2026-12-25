@@ -73,8 +73,8 @@ extern "C" {
 #    if _BYTE_ORDER == _BIG_ENDIAN
 #      define DSFMT_BIG_ENDIAN 1
 #    endif
-#  elif defined(__BYTE_ORDER__) && defined(__BIG_ENDIAN__)
-#    if __BYTE_ORDER__ == __BIG_ENDIAN__
+#  elif defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__)
+#    if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
 #      define DSFMT_BIG_ENDIAN 1
 #    endif
 #  elif defined(BYTE_ORDER) && defined(BIG_ENDIAN)

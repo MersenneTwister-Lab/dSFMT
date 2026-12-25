@@ -37,7 +37,8 @@ union X128D_T {
 static const union X128I_T sse2_param_mask = {{DSFMT_MSK1, DSFMT_MSK2}};
 #endif
 
-#if defined(HAVE_ALTIVEC)
+/* The byte permutations and word masks below assume big-endian order. */
+#if defined(HAVE_ALTIVEC) && defined(DSFMT_BIG_ENDIAN)
 inline static void do_recursion(w128_t *r, w128_t *a, w128_t * b,
 				w128_t *lung) {
     const vector unsigned char sl1 = ALTI_SL1;
@@ -65,6 +66,22 @@ inline static void do_recursion(w128_t *r, w128_t *a, w128_t * b,
     z = vec_xor(z, y);
     r->s = vec_xor(z, x);
     lung->s = w;
+}
+#elif defined(HAVE_ALTIVEC) && defined(__POWER8_VECTOR__)
+/* Use 64-bit lanes for the shifts and mask on little-endian PowerPC. */
+inline static void do_recursion(w128_t *r, w128_t *a, w128_t *b,
+                                w128_t *lung) {
+    typedef vector unsigned long long v2u64;
+    const v2u64 sl1 = {DSFMT_SL1, DSFMT_SL1};
+    const v2u64 sr = {DSFMT_SR, DSFMT_SR};
+    const v2u64 mask = {DSFMT_MSK1, DSFMT_MSK2};
+    const vector unsigned char perm = ALTI_PERM;
+    v2u64 x = (v2u64)a->s;
+    v2u64 y = (v2u64)vec_perm(lung->s, lung->s, perm);
+
+    y = vec_sl(x, sl1) ^ y ^ (v2u64)b->s;
+    r->s = (vector unsigned int)(x ^ vec_sr(y, sr) ^ (y & mask));
+    lung->s = (vector unsigned int)y;
 }
 #elif defined(HAVE_SSE2)
 /**
